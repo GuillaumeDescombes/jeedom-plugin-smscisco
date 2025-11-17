@@ -1,0 +1,30 @@
+{
+    "id": "smscisco",
+    "name": "SMS CISCO",
+    "description": {
+        "fr_FR": "Plugin ajoutant la gestion (envoi\/réception) de SMS à Jeedom via une passerelle Cisco.",
+        "en_US": "Plugin adding the management (sending \/ receiving) of SMS to Jeedom thanks to a cisco gateway."
+    },
+    "licence": "AGPL",
+    "author": "GDE",
+    "require": "4.4.8",
+    "category": "communication",
+    "hasDependency": false,
+    "hasOwnDeamon": false,
+    "changelog": "",
+    "documentation": "",
+    "language": [
+        "fr_FR"
+    ],
+    "compatibility": [
+        "smart",
+        "atlas",
+        "rpi",
+        "docker",
+        "diy",
+        "mobile",
+        "v4"
+    ],
+    "changelog_beta": "",
+    "documentation_beta": ""
+}

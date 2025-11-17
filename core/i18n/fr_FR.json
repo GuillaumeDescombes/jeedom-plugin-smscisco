@@ -1,0 +1,14 @@
+{
+    "plugins\/sms\/plugin_info\/configuration.php": {
+    },
+    "plugins\/sms\/desktop\/php\/smscisco.php": {
+    },
+    "plugins\/sms\/desktop\/js\/smscisco.js": {
+    },
+    "plugins\/sms\/core\/php\/jeeSMSCISCO.php": {
+    },
+    "plugins\/sms\/core\/class\/smscisco.class.php": {
+    },
+    "info.json": {
+    }
+}
