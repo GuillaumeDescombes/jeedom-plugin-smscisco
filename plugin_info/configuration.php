@@ -24,36 +24,6 @@ if (!isConnect('admin')) {
 <form class="form-horizontal">
     <fieldset>
         <div class="form-group">
-            <label class="col-sm-5 control-label">IP Address of Cisco gateway</label>
-            <div class="col-sm-5">
-               <input class="configKey form-control" data-l1key="ip_cisco_gw" title='127.0.0.1' />
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="col-sm-5 control-label">Cellular Interface</label>
-            <div class="col-sm-5">
-               <input class="configKey form-control" data-l1key="cell_int" title='0/1/0' />
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="col-sm-5 control-label">RSSI</label>
-            <div class="col-sm-5">
-                <span class="configKey" data-l1key="signal_rssi"></span>
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="col-sm-5 control-label">Network</label>
-            <div class="col-sm-5">
-                <span class="configKey" data-l1key="network_name"></span>
-            </div>
-        </div>
-        <div class="form-group">
-            <label class="col-sm-5 control-label">Internal Socket Port</label>
-            <div class="col-sm-5">
-                <input class="configKey form-control" data-l1key="socketport" />
-            </div>
-        </div>
-        <div class="form-group">
             <label class="col-sm-5 control-label">Cycle (s)</label>
             <div class="col-sm-5">
                 <input class="configKey form-control" data-l1key="cycle" />
@@ -61,3 +31,4 @@ if (!isConnect('admin')) {
         </div>
     </fieldset>
 </form>
+ 

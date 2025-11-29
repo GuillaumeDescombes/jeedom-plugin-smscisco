@@ -2,8 +2,7 @@
     "id": "smscisco",
     "name": "SMS CISCO",
     "description": {
-        "fr_FR": "Plugin ajoutant la gestion (envoi\/réception) de SMS à Jeedom via une passerelle Cisco.",
-        "en_US": "Plugin adding the management (sending \/ receiving) of SMS to Jeedom thanks to a cisco gateway."
+        "fr_FR": "Plugin adding the management (sending \/ receiving) of SMS to Jeedom thanks to a cisco gateway."
     },
     "licence": "AGPL",
     "author": "GDE",
