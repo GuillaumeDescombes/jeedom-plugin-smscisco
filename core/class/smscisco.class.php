@@ -20,8 +20,33 @@
   
   class smscisco extends eqLogic {
     /*     * ***********************Methode static*************************** */
-    
+
+   /* public static function cron() {
+      log::add('smscisco', 'debug', 'cron()');
+      self::_sendSMSASync(286, array( 0 => array("number" => "+33621783556", "message" => "essai")));
+    }*/
+
+    public static function _execSendQueue($eqLogicId, $data) {
+      log::add('smscisco', 'debug', '_execSendQueue('.$eqLogicId . ',' . json_encode($data).')');
+      $eqLogic = eqLogic::byId($eqLogicId);
+      if ($eqLogic != NULL) {
+        $eqLogic -> _sendSMS($data);
+      } else {
+        log::add('smscisco', 'debug', "eqLogic '" . $eqLogicId . "' not found");
+      }
+    }
+
     /*     * *********************Methode d'instance************************* */
+
+    public function _sendSMSASync($data) {
+      log::add('smscisco', 'debug', '_sendSMSASync('. json_encode($data).')');
+      $queue = new queue();
+      $queue->setQueueId('smsciscoSendQueue');
+      $queue->setClass('smscisco');
+      $queue->setFunction('_execSendQueue');
+      $queue->setArguments(array($this->getId(), $data));
+      $queue->save();
+    }
     
     public function _sendSMS($data) {
       log::add('smscisco', 'debug', '_sendSMS('.json_encode($data).')');
@@ -63,7 +88,8 @@
                 $prompt.=stream_get_contents($stream);
                 $loop++;
                 if (substr($prompt, -1) == "#" || $loop ==$timeout) break;
-              }          
+                fwrite($stream, "\n");
+              }
               if ($loop == $timeout) {
                 log::add('smscisco', 'error', 'Timeout error when sending SMS (no feedback from terminal): '.str_replace("\n", '\n', $prompt));
                 $ok=false;
@@ -181,13 +207,14 @@
     
     public static function cleanSMS($_message) {
       $caracteres = array(
-      'À' => 'a', 'Á' => 'a', 'Â' => 'a', 'Ä' => 'a', 'à' => 'a', 'á' => 'a', 'â' => 'a', 'ä' => 'a', '@' => 'a',
-      'È' => 'e', 'É' => 'e', 'Ê' => 'e', 'Ë' => 'e', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', '€' => 'e',
-      'Ì' => 'i', 'Í' => 'i', 'Î' => 'i', 'Ï' => 'i', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
-      'Ò' => 'o', 'Ó' => 'o', 'Ô' => 'o', 'Ö' => 'o', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o',
-      'Ù' => 'u', 'Ú' => 'u', 'Û' => 'u', 'Ü' => 'u', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'µ' => 'u',
-      'Œ' => 'oe', 'œ' => 'oe',
-      '$' => 's'
+      'À' => 'A', 'Á' => 'A', 'Â' => 'A', 'Ä' => 'A', 'à' => 'a', 'á' => 'a', 'â' => 'a', 'ä' => 'a', '@' => 'a',
+      'È' => 'E', 'É' => 'E', 'Ê' => 'E', 'Ë' => 'E', 'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e', '€' => 'E',
+      'Ì' => 'I', 'Í' => 'I', 'Î' => 'I', 'Ï' => 'I', 'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+      'Ò' => 'O', 'Ó' => 'O', 'Ô' => 'O', 'Ö' => 'O', 'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'ö' => 'o',
+      'Ù' => 'U', 'Ú' => 'U', 'Û' => 'U', 'Ü' => 'U', 'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'µ' => 'u',
+      'Œ' => 'Oe', 'œ' => 'oe',
+      '$' => 'S',
+      'ç' => 'c'
       );
       //return preg_replace('#[^A-Za-z0-9 \n\.\'=\*:]+#', '', strtr($_message, $caracteres));
       return strtr($_message, $caracteres);
@@ -249,7 +276,7 @@
       
       if (is_array($values)) {
         $theEqLogic = $this->getEqLogic();
-        $theEqLogic->_sendSMS($values);
+        $theEqLogic->_sendSMSAsync($values);
         /* 
           foreach ($values as $value) {
           $socket = socket_create(AF_INET, SOCK_STREAM, 0);

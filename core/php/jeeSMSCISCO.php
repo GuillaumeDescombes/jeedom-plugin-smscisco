@@ -16,16 +16,14 @@
     * along with Jeedom. If not, see <http://www.gnu.org/licenses/>.
   */
   require_once dirname(__FILE__) . "/../../../../core/php/core.inc.php";
-  
-  //Un3vY7JVsBh0m4IJqtpDegD1eS4Ew5kN5raOWSTQOt7O5eFagA4D6r0bzlALyTb3
-  
-  function parseCiscoCellularCommands(array $data, string $output): array {    
+
+  function parseCiscoCellularCommands(array $data, string $output): array {
     $lines = preg_split('/\r?\n/', trim($output));
     $parsingCells = false;
-    
+
     foreach ($lines as $line) {
       $line = trim($line);
-      
+
       // Detect start of the cell list
       if (preg_match('/Idx\s+PCI/i', $line)) {
         $parsingCells = true;
@@ -38,12 +36,12 @@
         'pci'   => (int)$m[2],
         ];
         continue;
-      }      
+      }
       // Stop parsing cells when encountering an empty line or next block
       if ($parsingCells && $line === '') {
         $parsingCells = false;
       }
-      
+
       // Generic key/value extractions
       $found=false;
       foreach ($data as $key => $field) {
@@ -70,10 +68,10 @@
         if ($found) break;
       }
     }
-    
+
     return $data;
   }
-  
+
   function parseCiscoCellularRadioOutput(string $output): array {
     $data = [
     'radio_power_mode' => [ 'header' => 'Radio power mode', 'type' => 'string', 'value' => null],
@@ -90,10 +88,10 @@
     'rat_selected' => [ 'header' => 'Radio Access Technology\(RAT\) Selected', 'type' => 'string', 'value' => null],
     'network_change_event' => [ 'header' => 'Network Change Event', 'type' => 'string', 'value' => null]
     ];
-    
+
     return parseCiscoCellularCommands($data, $output);
   }
-  
+
   function parseCiscoCellularNetworkOutput(string $output): array {
     $data = [
     'time' => [ 'header' => 'Current System Time', 'type' => 'string', 'value' => null],
@@ -113,36 +111,36 @@
     'tracking_area_code' => [ 'header' => 'Tracking Area Code', 'type' => 'num', 'value' => null],
     'cell_id' => [ 'header' => 'Cell ID', 'type' => 'num', 'value' => null]
     ];
-    
+
     return parseCiscoCellularCommands($data, $output);
-  }  
-  
+  }
+
   function normalize($value, $min, $max) {
     if ($value < $min) return 0;
     if ($value > $max) return 1;
     return ($value - $min) / ($max - $min);
   }
-  
+
   function computeRadioScore(array $data): float {
     $norm_rssi = normalize($data['rssi']['value'], -100, -60);   // dBm
     $norm_rsrp = normalize($data['rsrp']['value'], -120, -80);   // dBm
     $norm_rsrq = normalize($data['rsrq']['value'], -15, -5);     // dB
     $norm_snr  = normalize($data['snr']['value'], 0, 20);        // dB
-    
+
     $w_rsrp = 0.40;
     $w_snr  = 0.30;
     $w_rsrq = 0.20;
     $w_rssi = 0.10;
-    
+
     $score =
     $norm_rsrp * $w_rsrp +
     $norm_snr  * $w_snr +
     $norm_rsrq * $w_rsrq +
     $norm_rssi * $w_rssi;
-    
+
     return round($score * 20, 1);
-  }  
-  
+  }
+
   function parseCiscoSMSView (string $output): array {
     $output = str_replace("\r", '', $output);
     $output = str_replace("\n", '', $output);
@@ -165,8 +163,8 @@
       ];
     }
     return $smsDataList;
-  }  
-  
+  }
+
   /**
     * Handle sms message when smsCmd has been found. It will check for interaction and then update 'sms' & 'sender' cmd on the eqLogic
     *
@@ -192,13 +190,13 @@
         //log::add('smscisco', 'info', "Response:".$reply['reply']);
       }
       } else {
-      log::add('smscisco', 'debug', "Interaction are disabled.");
+        log::add('smscisco', 'debug', "Interaction are disabled.");
     }
     $eqLogic->checkAndUpdateCmd('sms', $message);
     $eqLogic->checkAndUpdateCmd('sender', $cmd->getName());
-  }  
-  
-  
+  }
+
+
   if (!jeedom::apiAccess(init('apikey'), 'smscisco')) {
     echo __('You are not allowed to do this action (invalid API KEY)', __FILE__);
     die();
@@ -207,19 +205,18 @@
     echo 'OK';
     die();
   }
-  
+
   $command = init('command');
   if ($command == '') {
     echo __('You are not allowed to do this action (command is not defined)', __FILE__);
     die();
   }
-  
+
   $from = strtoupper(init('from'));
   if ($from == '') {
     echo __('You are not allowed to do this action (from is not defined)', __FILE__);
     die();
   }
-  
   $theEqLogic=Null;
   foreach (eqLogic::byType('smscisco') as $eqLogic) {
     if (strtoupper($eqLogic->getConfiguration('ip', '')) == $from) {
@@ -232,7 +229,7 @@
     echo __('You are not allowed to do this action (eqLogic is not found)', __FILE__);
     die();
   }
-  
+
   if ($command == "get_tclscript1") {
     /*
       # ==========================================================

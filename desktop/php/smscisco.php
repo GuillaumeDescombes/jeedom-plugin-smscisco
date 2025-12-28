@@ -121,6 +121,17 @@ $eqLogics = eqLogic::byType($plugin->getId());
   </div>
 </div>
 
+							<div class="form-group">
+								<label class="col-sm-4 control-label">Type of Cellular Interface</label>
+								<div class="col-sm-6">
+									<select id="sel_object" class="eqLogicAttr form-control" data-l1key="configuration" data-l2key="type_cell_interface">
+										<option value="lte" selected>LTE</option>
+										<option value="cdma">CDMA</option>
+										<option value="gsm">GSM/GPRS</option>
+									</select>
+								</div>
+							</div>
+
 <div class="form-group">
   <label class="col-sm-4 control-label">Celular interface</label>
   <div class="col-sm-6">
